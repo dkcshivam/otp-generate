@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f4f5f7;
+            font-family: Arial, sans-serif;
+            color: #111827;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            padding: 45px 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 35px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            font-size: 30px;
+            margin: 0 0 40px;
+            letter-spacing: 4px;
+        }
+
+        .label {
+            font-size: 20px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .time {
+            font-size: clamp(35px, 9vw, 65px);
+            font-weight: bold;
+            margin-bottom: 45px;
+        }
+
+        .otp {
+            font-size: clamp(75px, 20vw, 125px);
+            font-weight: 800;
+            letter-spacing: 12px;
+            color: #111827;
+            margin: 10px 0 45px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .countdown {
+            font-size: clamp(40px, 10vw, 65px);
+            font-weight: bold;
+            color: #2563eb;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 35px 15px;
+            }
+
+            h1 {
+                margin-bottom: 35px;
+            }
+
+            .otp {
+                letter-spacing: 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>OTP</h1>
+
+        <div class="label">OTP</div>
+        <div class="otp" id="otp">0000</div>
+
+        <div class="label">Next OTP in</div>
+        <div class="countdown" id="countdown">120</div>
+
+    </div>
+
+    <script>
+        const SECRET = "DKC-OFFICE-OTP-2026";
+
+        function generateOTP(timestamp = Date.now()) {
+            const timeSlot = Math.floor(timestamp / 120000);
+            const input = SECRET + timeSlot;
+
+            // Step 1: turn the text into a number (FNV-1a)
+            let hash = 2166136261;
+            for (let i = 0; i < input.length; i++) {
+                hash ^= input.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+
+            // Step 2: scramble the bits so nearby inputs look unrelated
+            hash ^= hash >>> 16;
+            hash = Math.imul(hash, 0x85ebca6b);
+            hash ^= hash >>> 13;
+            hash = Math.imul(hash, 0xc2b2ae35);
+            hash ^= hash >>> 16;
+
+            // Step 3: take the last 4 digits
+            return String((hash >>> 0) % 10000).padStart(4, "0");
+        }
+
+        function updateOTP() {
+            const now = Date.now();
+
+            // Current OTP
+            document.getElementById("otp").textContent =
+                generateOTP(now);
+
+            // Seconds until next OTP
+            const remaining = Math.ceil(
+                (120000 - (now % 120000)) / 1000
+            );
+
+            document.getElementById("countdown").textContent =
+                remaining + "s";
+        }
+
+        updateOTP();
+        setInterval(updateOTP, 250);
+    </script>
+
+</body>
+</html>
